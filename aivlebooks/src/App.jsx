@@ -51,7 +51,7 @@ function App() {
       const res = await fetch("http://localhost:8080/books", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...newBook, createdAt: now, updatedAt: now })
+        body: JSON.stringify({ ...newBook })
       })
       const saved = await res.json()
 
@@ -68,7 +68,7 @@ function App() {
       const res = await fetch(`http://localhost:8080/books/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...modify, updatedAt: new Date().toISOString() })
+        body: JSON.stringify({ ...modify })
       })
       const updated = await res.json()
 
