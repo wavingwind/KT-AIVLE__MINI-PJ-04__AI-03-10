@@ -5,6 +5,8 @@ import Input from '../components/Input';
 import SelectButton from '../components/SelectButton';
 import generateCoverDataUrl from '../api/bookcoverApi';
 
+const API_KEY = import.meta.env.VITE_OPENAI_API_KEY || '';
+
 const BOOK_CATEGORIES = ['장르선택', '소설', '과학', '인문', '역사', '예술', '기타'];
 
 function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
@@ -12,7 +14,7 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
 
   const isEditMode = Boolean(editBook);
   const keepCover = isEditMode ? '표지 유지' : '표지 생성 안함';
-  const generateCover = isEditMode ? '표지 재생성' : '표지 생성';
+  const generateCover = isEditMode ? 'AI표지 재생성' : 'AI표지 생성';
   const submitLabel = isEditMode ? '재생성 및 수정' : '저장 및 생성';
   const loadingLabel = isEditMode ? '생성 및 수정 중...' : '생성 및 저장 중...';
 
@@ -24,7 +26,6 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
   const [coverImageUrl, setCoverImageUrl] = useState(originalCoverUrl);
   const [coverQuality, setCoverQuality] = useState('품질선택');
   const [coverOption, setCoverOption] = useState(keepCover);
-  const [apiKey, setApiKey] = useState('');
   const [isLoading, setIsLoading] = useState(false); //사용자 편의성을 위한 로딩
   const [showErrors, setShowErrors] = useState(false);
   const shouldGenerateCover = coverOption === generateCover;
@@ -34,7 +35,7 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
     !title.trim() && '제목을 입력해주세요.',
     !content.trim() && '내용을 입력해주세요.',
     shouldGenerateCover && coverQuality === '품질선택' && '표지 품질을 선택해주세요.',
-    shouldGenerateCover && !apiKey.trim() && '표지를 생성하려면 OpenAI API Key를 입력해주세요.',
+    shouldGenerateCover && !API_KEY.trim() && '환경변수에 OpenAI API Key를 입력해주세요.',
   ].filter(Boolean);
 
   const handleCancel = () => {
@@ -52,7 +53,6 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
     setCoverImageUrl(originalCoverUrl);
     setCoverOption(keepCover);
     setCoverQuality('품질선택');
-    setApiKey('');
   };
 
   const handleSubmit = async () => {
@@ -71,7 +71,7 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
 
       if (shouldGenerateCover) {
         finalCoverUrl = await generateCoverDataUrl({
-          apiKey: apiKey.trim(),
+          apiKey: API_KEY.trim(),
           title,
           content,
           category,
@@ -82,7 +82,6 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
 
         setCoverImageUrl(finalCoverUrl);
         if (isEditMode) {
-          setApiKey('');
           setCoverOption(keepCover);
           setCoverQuality('품질선택');
         }
@@ -116,10 +115,20 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
   };
   return (
     <div className="flex flex-col gap-8 w-full mx-auto max-lg:px-4 my-8 max-w-[1024px]">
-      <h1 className="text-2xl font-bold">{isEditMode ? '도서 수정' : '도서 등록'}</h1>
+      <div className="flex justify-between">
+        <h1 className="text-2xl font-bold w-fit">{isEditMode ? '도서 수정' : '도서 등록'}</h1>
+        <div className="w-fit flex justify-end items-center gap-2">
+          <Button icon="cancel" onClick={handleCancel} disabled={isLoading}>취소</Button>  {/* 각 버튼 이미지 생성 로딩시 버튼 비활성화를 위해 disabled추가*/}
+          <Button icon="list" onClick={() => navigate('/')} disabled={isLoading}>목록</Button>
+          <Button icon="save" onClick={handleSubmit} disabled={isLoading}>
+            {isLoading ? loadingLabel : submitLabel}
+          </Button>
+
+        </div>
+      </div>
 
       <div className="flex flex-wrap gap-4 rounded-lg bg-white">
-        <div className="flex flex-col gap-4 w-full sm:w-[calc(50%-8px)]">
+        <div className="flex flex-col gap-4 w-full sm:w-[calc(60%-8px)]">
           <SelectButton
             title="장르"
             options={BOOK_CATEGORIES}
@@ -153,10 +162,29 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
             placeholder="도서의 내용을 입력하세요."
             disabled={isLoading}
           />
+
+          <SelectButton
+            title="표지 선택"
+            options={[keepCover, generateCover]}
+            value={coverOption}
+            onChange={(value) => {
+              setCoverOption(value);
+            }}
+            disabled={isLoading}
+          />
+          {shouldGenerateCover && (
+            <SelectButton
+              title="표지 품질"
+              options={['품질선택', 'low', 'medium', 'high']}
+              value={coverQuality}
+              onChange={setCoverQuality}
+              disabled={!shouldGenerateCover || isLoading}
+            />
+          )}
         </div>
 
-        <div className="flex items-center gap-6 sm:w-[calc(50%-8px)]">
-          <div className="w-40 h-56 border border-dashed border-gray-300 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden shrink-0">
+        <div className="flex flex-col items-center gap-6 w-full sm:w-[calc(40%-8px)]">
+          <div className="w-full aspect-[2/3] shrink-0 border border-dashed border-gray-300 rounded-lg bg-gray-50 flex items-center justify-center overflow-hidden">
             {isLoading ? (
               <div className="flex flex-col items-center gap-2 text-blue-600">
                 <div className="w-7 h-7 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
@@ -174,32 +202,7 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
               </span>
             )}
           </div>
-
-          {/* 오른쪽: 이미지 관련 선택버튼 세로 정렬 */}
           <div className="flex flex-col gap-3">
-            <SelectButton
-              options={[keepCover, generateCover]}
-              value={coverOption}
-              onChange={(value) => {
-                setCoverOption(value);
-                if (value === keepCover) setApiKey('');
-              }}
-              disabled={isLoading}
-            />
-            <SelectButton
-              options={['품질선택', 'low', 'medium', 'high']}
-              value={coverQuality}
-              onChange={setCoverQuality}
-              disabled={!shouldGenerateCover || isLoading}
-            />
-            <Input
-              title="OpenAI API Key"
-              type="password"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder="키를 입력하세요."
-              disabled={!shouldGenerateCover || isLoading}
-            />
             {isEditMode && coverImageUrl !== originalCoverUrl && (
               <Button onClick={handleRevertCover} disabled={isLoading}>표지 수정 취소</Button>
             )}
@@ -214,13 +217,7 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook }) {
           </div>
         )}
 
-        <div className="flex justify-end items-center gap-3 mt-2">
-          <Button icon="cancel" onClick={handleCancel} disabled={isLoading}>취소</Button>  {/* 각 버튼 이미지 생성 로딩시 버튼 비활성화를 위해 disabled추가*/}
-          <Button icon="save" onClick={handleSubmit} disabled={isLoading}>
-            {isLoading ? loadingLabel : submitLabel}
-          </Button>
-          <Button icon="list" onClick={() => navigate('/')} disabled={isLoading}>목록</Button>
-        </div>
+
       </div>
     </div>
   );

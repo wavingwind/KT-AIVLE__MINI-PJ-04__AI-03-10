@@ -11,9 +11,9 @@ function SelectButton({
 {
   return (
     <div className="flex gap-1 w-full">
-      {title && <label className="flex min-w-[100px]">{title}</label>}
+      {title && <label className="flex min-w-[100px] pt-2">{title}</label>}
       <select
-        className = "w-full appearance-none bg-[url('../assets/ico_arrow_down.png')] bg-no-repeat bg-right bg-[length:1rem] pr-4" 
+        className = "w-full border border-gray-300 rounded-[4px] appearance-none bg-[url('/ico_arrow_down.png')] bg-no-repeat bg-right bg-[length:1rem] p-2 pr-4 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed" 
         value={value} 
         onChange={(e) => onChange(e.target.value)}
         {...props}

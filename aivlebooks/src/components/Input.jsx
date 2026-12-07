@@ -1,25 +1,32 @@
-const style =
-  'w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm ' +
-  'placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ' +
-  'disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed';
-
 function Input({
     id,
-    as = 'input',  //여러 줄 받고 싶을때 요소값으로 'textarea'넣자
-    title = '', 
+    as = 'input',
+    title = '',
     ...props
 }) {
-const element = as === 'textarea' ? 'textarea' : 'input';
-const Element = element;
+    const Element = as === 'textarea' ? 'textarea' : 'input';
 
-return (
-    <div className="flex gap-1 w-full">
-        {title && <label className="flex min-w-[100px]" htmlFor={id}>{title}</label>}
-        <Element
-            className="w-full resize-none"
-            {...props}
-        />
-    </div>
+    return (
+        <div className="flex gap-1 w-full">
+            {title && (
+                <label className="flex min-w-[100px] pt-2" htmlFor={id}>
+                    {title}
+                </label>
+            )}
+
+            <Element
+                id={id}
+                className={`w-full border border-gray-300 p-2 rounded-[4px]
+                    disabled:bg-gray-100
+                    disabled:text-gray-400
+                    disabled:border-gray-200
+                    disabled:placeholder:text-gray-400
+                    disabled:cursor-not-allowed
+                    ${as === 'textarea' ? 'h-[300px] resize-none' : ''}
+                `}
+                {...props}
+            />
+        </div>
     );
 }
 
