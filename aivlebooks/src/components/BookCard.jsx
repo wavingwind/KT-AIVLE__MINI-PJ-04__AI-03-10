@@ -25,7 +25,6 @@ function BookCard({ book }) {
                     ) : (
                         <div className="flex h-full items-center justify-center">
                             <span
-                                aria-hidden="true"
                                 className="absolute inset-y-0 left-2 w-px bg-[#d8d3c9]"
                             />
                             <span className="text-xs text-[#746e64]">

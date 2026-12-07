@@ -13,13 +13,13 @@ const element = as === 'textarea' ? 'textarea' : 'input';
 const Element = element;
 
 return (
-    <>
-        {title && <label htmlFor={id}>{title}</label>}
+    <div className="flex gap-1 w-full">
+        {title && <label className="flex min-w-[100px]" htmlFor={id}>{title}</label>}
         <Element
-            className="ui-input"
+            className="w-full resize-none"
             {...props}
         />
-    </>
+    </div>
     );
 }
 

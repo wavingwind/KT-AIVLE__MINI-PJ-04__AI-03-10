@@ -12,7 +12,7 @@ function Main({book_list}) {
     const etc_books = book_list.filter(book => book.category === "기타");
     
     return (
-        <main>
+        <main className="flex flex-col gap-8 my-8">
             <GenreSection genre="소설" books={fiction_books}/>
             <GenreSection genre="과학" books={science_books}/>
             <GenreSection genre="인문" books={humanities_books}/>

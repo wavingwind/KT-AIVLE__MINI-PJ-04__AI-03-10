@@ -41,7 +41,6 @@ function Search({ books = [], loading = false, error = "" }) {
 
                     {!loading && !error && (
                         <span
-                            aria-live="polite"
                             className="text-[15px] font-medium text-[#28b5ad]"
                         >
                             {filteredBooks.length}권
