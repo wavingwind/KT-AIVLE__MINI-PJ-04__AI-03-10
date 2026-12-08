@@ -21,7 +21,7 @@
 
 - **Frontend:** React (Vite), JavaScript (ES6+), CSS3
 - **Routing:** React Router (`react-router-dom`)
-- **Mock Backend:** `json-server` (`db.json`)
+- **Mock Backend:** `json-server` (`aivlebooks/db.json`)
 - **AI API:** OpenAI Image Generation API (`gpt-image-2` / `b64_json` Data URL 변환)
 
 ---
@@ -68,7 +68,7 @@ KT-AIVLE__MINI-PJ-04__AI-03-10/
 
 ## 컴포넌트 명세서
 
-### 공통 및 UI 컴포넌트 (`src/components/`)
+### 공통 및 UI 컴포넌트 (`aivlebooks/src/components`)
 
 | 컴포넌트명 | 사용 위치 | 설명 | 담당 역할 |
 | :--- | :--- | :--- | :--- |
@@ -82,7 +82,7 @@ KT-AIVLE__MINI-PJ-04__AI-03-10/
 | **`SelectButton`** | `BookForm` | 도서 장르(`category`) 선택용 버튼/드롭다운 컴포넌트 | 남건우 |
 | **`Input`** | `BookForm`, `BookDetailPage`, `Search` | 제목, 저자, 검색어, OpenAI API Key 등 공용 텍스트 입력 컴포넌트 | 남건우 |
 
-### 페이지 컴포넌트 및 라우팅 (`src/pages/`)
+### 페이지 컴포넌트 및 라우팅 (`aivlebooks/src/pages`)
 
 | 페이지명 | 경로 (Route) | 설명 | 담당 역할 |
 | :--- | :--- | :--- | :--- |
@@ -130,7 +130,7 @@ npm install
 ```
 
 ### 3. Mock API 서버 실행 (터미널 1)
-`aivlebooks` 폴더 경로에서 `db.json`을 기반으로 `3000`번 포트에서 서버를 실행합니다.
+`aivlebooks` 폴더 경로에서 `aivlebooks/db.json`을 기반으로 `3000`번 포트에서 서버를 실행합니다.
 ```bash
 npx json-server@0.17.4 --watch db.json --port 3000
 ```
