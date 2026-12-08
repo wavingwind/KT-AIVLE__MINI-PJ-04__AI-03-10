@@ -167,6 +167,7 @@ function App() {
 function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
   const [bookList, setBookList] = useState([])
   const [likesList, setLikesList] = useState([])
+  const [coverCandidatesByBookId, setCoverCandidatesByBookId] = useState(() => new Map())
 
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
@@ -208,6 +209,16 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
     , [request]
   )
 
+  const handleCoverCandidatesChange = (bookId, candidateUrls) => {
+    setCoverCandidatesByBookId(prev => {
+      const next = new Map(prev)
+      const id = String(bookId)
+      if (candidateUrls.length > 1) next.set(id, candidateUrls)
+      else next.delete(id)
+      return next
+    })
+  }
+
   const handleAddBook = async (newBook) => {
     try {
       const res = await request("/books", {
@@ -237,6 +248,7 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
       const updated = await res.json()
 
       setBookList(prev => prev.map(book => (String(book.id) === String(id) ? updated : book)))
+      return updated
     } catch (err) {
       console.error(err)
       alert("Fail Modify Book")
@@ -269,6 +281,7 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
       })
       if (!res.ok) throw new Error(`도서 삭제 실패 (${res.status})`)
       setBookList(bookList.filter((book) => String(book.id) !== String(id)))
+      handleCoverCandidatesChange(id, [])
       navigate("/");
     } catch (err) {
       console.error(err)
@@ -378,7 +391,13 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
             key={book.id}
             path={`/books/${book.id}/update`}
             element={isLogin
-              ? <BookCreatePage key={book.id} editBook={book} onModifyBook={handleModifyBook} />
+              ? <BookCreatePage
+                key={book.id}
+                editBook={book}
+                onModifyBook={handleModifyBook}
+                initialCandidateUrls={coverCandidatesByBookId.get(String(book.id))}
+                onCoverCandidatesChange={handleCoverCandidatesChange}
+              />
               : <Navigate to="/login" replace />}
           />
         ))}
@@ -386,7 +405,7 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
         <Route
           path="/books/new"
           element={isLogin
-            ? <BookCreatePage onCreateBook={handleAddBook} />
+            ? <BookCreatePage onCreateBook={handleAddBook} onCoverCandidatesChange={handleCoverCandidatesChange} />
             : <Navigate to="/login" replace />}
         />
 
