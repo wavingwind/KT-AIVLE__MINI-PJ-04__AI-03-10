@@ -1,6 +1,6 @@
 import GenreSection from '../components/GenreSection';
 
-function MyPage({ my_likes = [] }) {
+function MyPage({ myLikes = [] }) {
     return (
         <>
             <nav className="mx-auto w-full max-w-[1024px] px-4 pt-16 lg:px-0">
@@ -36,10 +36,10 @@ function MyPage({ my_likes = [] }) {
             </nav>
 
             <div className="min-h-[60vh] w-full pb-24 pt-10">
-                {my_likes.length > 0 ? (
+                {myLikes.length > 0 ? (
                     <GenreSection
-                        genre={`좋아요한 도서 (${my_likes.length}권)`}
-                        books={my_likes}
+                        genre={`좋아요한 도서 (${myLikes.length}권)`}
+                        books={myLikes}
                     />
                 ) : (
                     <p className="mx-auto max-w-[1024px] border-y border-[#eee] py-24 text-center text-[19px] tracking-[-0.03em] text-[#444]">

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import Button from "../components/Button";
 
-function BookDetailPage({onViewDetails, onDeleteBook, my_likes = [], onToggleLike}) {
+function BookDetailPage({onViewDetails, onDeleteBook, myLikes = [], onToggleLike}) {
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -10,7 +10,7 @@ function BookDetailPage({onViewDetails, onDeleteBook, my_likes = [], onToggleLik
     const [book, setBook] = useState(null);
     const [loading, setLoading] = useState(true); // 책 정보 로드중일때 대기화면
     const [error, setError] = useState("");
-    const isLiked = my_likes.some((book) => String(book.id) === String(id)) //좋아요인지 확인
+    const isLiked = myLikes.some((book) => String(book.id) === String(id)) //좋아요인지 확인
     const [busy, setBusy] = useState(false) // 요청 중 버튼 잠금
 
     // 좋아요

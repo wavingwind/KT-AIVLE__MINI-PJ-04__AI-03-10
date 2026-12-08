@@ -68,7 +68,7 @@ function Search({ books = [], loading = false, error = "" }) {
                     </p>
                 </div>
             ) : filteredBooks.length > 0 ? (
-                <div className="search-book-list">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {filteredBooks.map((book) => (
                         <div key={book.id} className="search-book-item">
                             <BookCard book={book} />

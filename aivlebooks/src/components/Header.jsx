@@ -1,8 +1,23 @@
 import { Link } from "react-router";
 import { useState } from "react";
 
-function Header() {
+function Header({ onLogout }) {
     const [modal, setModal] = useState(false);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [logoutError, setLogoutError] = useState("");
+
+    async function handleLogout() {
+        setIsLoggingOut(true);
+        setLogoutError("");
+
+        try {
+            await onLogout();
+        } catch {
+            setLogoutError("로그아웃에 실패했습니다. 다시 시도해 주세요.");
+        } finally {
+            setIsLoggingOut(false);
+        }
+    }
 
     return (
         <header className="sticky top-0 z-50 w-full border-b border-[#eee] bg-white/95 backdrop-blur-md">
@@ -75,8 +90,23 @@ function Header() {
                     >
                         마이페이지
                     </Link>
+                    <div className="relative">
+                        <button
+                            type="button"
+                            onClick={handleLogout}
+                            disabled={isLoggingOut}
+                            className="flex h-[40px] cursor-pointer items-center px-2 text-[13px] font-medium text-[#555] hover:text-[#111] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isLoggingOut ? "로그아웃 중..." : "로그아웃"}
+                        </button>
+                        {logoutError && (
+                            <p role="alert" className="absolute top-full right-0 mt-1 w-max max-w-[200px] rounded bg-white p-2 text-xs text-red-700 shadow">
+                                {logoutError}
+                            </p>
+                        )}
+                    </div>
                 </nav>
-                <button className="max-sm:flex sm:hidden" onClick={() => setModal(true)}>
+                <button type="button" aria-label="메뉴 열기" className="max-sm:flex sm:hidden" onClick={() => setModal(true)}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M3,18V16H21v2H3Zm0-5V11H21v2H3ZM3,8V6H21V8H3Z" /></svg>
                 </button>
                 {modal && (
@@ -107,6 +137,17 @@ function Header() {
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#1f1f1f"><path d="M9.18,10.83Q8,9.65 8,8T9.18,5.18T12,4t2.83,1.18T16,8t-1.17,2.82T12,12T9.18,10.83ZM4,20V17.2q0-0.85 0.44-1.56q0.44-0.71 1.16-1.09q1.55-0.78 3.15-1.16T12,13t3.25,0.39t3.15,1.16q0.72,0.38 1.16,1.09T20,17.2V20H4Zm2-2H18V17.2q0-0.27-0.14-0.5q-0.14-0.22-0.36-0.35q-1.35-0.68-2.72-1.01T12,15T9.23,15.34T6.5,16.35Q6.28,16.48 6.14,16.7Q6,16.93 6,17.2V18Zm7.41-8.59Q14,8.82 14,8T13.41,6.59T12,6T10.59,6.59Q10,7.18 10,8t0.59,1.41T12,10t1.41-0.59ZM12,8Zm0,10Z" /></svg>
                                     <span>마이페이지</span>
                                 </Link>
+                            </li>
+                            <li>
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    disabled={isLoggingOut}
+                                    className="flex h-[40px] w-full cursor-pointer items-center px-4 text-[13px] font-medium text-[#555] hover:text-[#111] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {isLoggingOut ? "로그아웃 중..." : "로그아웃"}
+                                </button>
+                                {logoutError && <p role="alert" className="px-4 pb-2 text-xs text-red-700">{logoutError}</p>}
                             </li>
                         </ul>
                     </div>
