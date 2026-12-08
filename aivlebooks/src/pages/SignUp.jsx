@@ -29,9 +29,9 @@ function SignUp({ onSignUp }) {
         setIsSubmitting(true);
 
         try {
-            const registered = await onSignUp({ id: trimmedId, password });
-            if (!registered) {
-                setError("이미 사용 중인 아이디입니다.");
+            const result = await onSignUp({ id: trimmedId, password });
+            if (!result.ok) {
+                setError(result.message);
                 return;
             }
 

@@ -16,9 +16,9 @@ function Login({ onLogin }) {
         setIsSubmitting(true);
 
         try {
-            const isValid = await onLogin({ id: id.trim(), password });
-            if (!isValid) {
-                setError("아이디 또는 비밀번호를 확인해 주세요.");
+            const result = await onLogin({ id: id.trim(), password });
+            if (!result.ok) {
+                setError(result.message);
             }
         } catch {
             setError("로그인 중 오류가 발생했습니다.");
