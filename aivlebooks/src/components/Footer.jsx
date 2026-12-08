@@ -9,7 +9,6 @@ function Footer() {
                     <div className="flex flex-col gap-2">
                         <Link
                             to="/"
-                            aria-label="AIVLE Books 홈으로 이동"
                             className="inline-block no-underline"
                         >
                             <strong className="text-[20px] font-medium tracking-[-0.06em] text-[#333]">

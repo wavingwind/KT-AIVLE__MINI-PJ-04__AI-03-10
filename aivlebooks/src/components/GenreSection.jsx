@@ -20,20 +20,23 @@ function GenreSection({ genre, books = [] }) {
     if (books.length === 0) return null;
 
     return (
-        <section className="w-full py-4">
-            <div className="mx-auto w-full max-w-[1024px] px-4 lg:px-0">
+        <section className="w-full max-w-[1024px] mx-auto px-4 lg:px-0">
+            <div className="w-full rounded-2xl border border-[#deded9] bg-white p-4 sm:p-6">
 
                 <div className="flex w-full items-center justify-between">
-                    <h2 className="mb-7 text-left text-[25px] font-normal leading-[1.45] tracking-[-0.035em] text-[#333]">
+                    <h2 className="mb-1 flex items-center gap-3 text-[24px] font-medium text-[#333]">
+                        <span
+                        className="h-5 w-1 rounded-full bg-[#20b2aa]"
+                        />
                         {genre}
                     </h2>
                 </div>
 
                 <div className="overflow-hidden">
                     <Swiper
-                        slidesPerView={1.15}
+                        slidesPerView={2.15}
                         slidesPerGroup={1}
-                        spaceBetween={2}
+                        spaceBetween={12}
                         speed={500}
                         watchOverflow={true}
                         grabCursor={true}
@@ -46,12 +49,12 @@ function GenreSection({ genre, books = [] }) {
                         onBreakpoint={updateNavigation}
                         breakpoints={{
                             640: {
-                                slidesPerView: 2.15,
-                                spaceBetween: 2
+                                slidesPerView: 3.3,
+                                spaceBetween: 12
                             },
                             1024: {
-                                slidesPerView: 3.2,
-                                spaceBetween: 2
+                                slidesPerView: 5.2,
+                                spaceBetween: 12
                             }
                         }}
                         className="!overflow-visible !py-5"
@@ -71,7 +74,6 @@ function GenreSection({ genre, books = [] }) {
                     <button
                         type="button"
                         disabled={!canPrev}
-                        aria-label="이전 책"
                         onClick={() => swiperRef.current?.slidePrev()}
                         className="text-[#aaa] transition-colors hover:text-[#111] disabled:opacity-30"
                     >
@@ -92,7 +94,6 @@ function GenreSection({ genre, books = [] }) {
                     <button
                         type="button"
                         disabled={!canNext}
-                        aria-label="다음 책"
                         onClick={() => swiperRef.current?.slideNext()}
                         className="text-[#aaa] transition-colors hover:text-[#111] disabled:opacity-30"
                     >

@@ -13,7 +13,7 @@ async function createBook({ title, author, category, content }) {
   };
 
   try {
-    const res = await fetch('http://localhost:3000/books', {
+    const res = await fetch('http://localhost:8080/books', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newBook),

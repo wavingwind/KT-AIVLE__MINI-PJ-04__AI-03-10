@@ -21,7 +21,7 @@
 
 - **Frontend:** React (Vite), JavaScript (ES6+), CSS3
 - **Routing:** React Router (`react-router-dom`)
-- **Mock Backend:** `json-server` (`db.json`)
+- **Mock Backend:** `json-server` (`aivlebooks/db.json`)
 - **AI API:** OpenAI Image Generation API (`gpt-image-2` / `b64_json` Data URL 변환)
 
 ---
@@ -68,7 +68,7 @@ KT-AIVLE__MINI-PJ-04__AI-03-10/
 
 ## 컴포넌트 명세서
 
-### 공통 및 UI 컴포넌트 (`src/components/`)
+### 공통 및 UI 컴포넌트 (`aivlebooks/src/components`)
 
 | 컴포넌트명 | 사용 위치 | 설명 | 담당 역할 |
 | :--- | :--- | :--- | :--- |
@@ -82,7 +82,7 @@ KT-AIVLE__MINI-PJ-04__AI-03-10/
 | **`SelectButton`** | `BookForm` | 도서 장르(`category`) 선택용 버튼/드롭다운 컴포넌트 | 남건우 |
 | **`Input`** | `BookForm`, `BookDetailPage`, `Search` | 제목, 저자, 검색어, OpenAI API Key 등 공용 텍스트 입력 컴포넌트 | 남건우 |
 
-### 페이지 컴포넌트 및 라우팅 (`src/pages/`)
+### 페이지 컴포넌트 및 라우팅 (`aivlebooks/src/pages`)
 
 | 페이지명 | 경로 (Route) | 설명 | 담당 역할 |
 | :--- | :--- | :--- | :--- |
@@ -130,7 +130,7 @@ npm install
 ```
 
 ### 3. Mock API 서버 실행 (터미널 1)
-`aivlebooks` 폴더 경로에서 `db.json`을 기반으로 `3000`번 포트에서 서버를 실행합니다.
+`aivlebooks` 폴더 경로에서 `aivlebooks/db.json`을 기반으로 `3000`번 포트에서 서버를 실행합니다.
 ```bash
 npx json-server@0.17.4 --watch db.json --port 3000
 ```
@@ -201,8 +201,5 @@ npm run dev
    - ai표지 생성할때, 여러 개 중에서 고를 수 있는 기능. <br/>
    - 표지 세개를 보여줘야 되니까 한다면 정렬 같은 것도 바꿔야 함. <br/>
 
-4. **북카드 호버 기능**
-   - 북카드의 표지이미지에 마우스를 올리면 저자, 출판사, 줄거리 요약 등을 오버레이로 표시 <br/>
-
-5. **표지이미지 수동 추가 기능**
+4. **표지이미지 수동 추가 기능**
    - 표지이미지를 AI로 생성하지 않을 시에, 사용자가 가지고 있는 이미지 파일을 업로드 할 수 있게. <br/>
