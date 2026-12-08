@@ -7,7 +7,7 @@ function Input({
     const Element = as === 'textarea' ? 'textarea' : 'input';
 
     return (
-        <div className="flex gap-1 w-full">
+        <div className="flex flex-col gap-1 w-full">
             {title && (
                 <label className="flex min-w-[100px] pt-2" htmlFor={id}>
                     {title}
@@ -22,7 +22,7 @@ function Input({
                     disabled:border-gray-200
                     disabled:placeholder:text-gray-400
                     disabled:cursor-not-allowed
-                    ${as === 'textarea' ? 'h-[300px] resize-none' : ''}
+                    ${as === 'textarea' ? 'h-[308px] resize-none' : ''}
                 `}
                 {...props}
             />

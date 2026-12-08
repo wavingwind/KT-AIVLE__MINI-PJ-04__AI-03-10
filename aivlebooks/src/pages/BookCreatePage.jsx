@@ -256,7 +256,7 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook, initialCandidate
 
           {/* API 키 직접 입력창 (환경변수 키가 없을 때도 입력 가능) */}
           <Input
-            title={<span>OpenAI<br />API Key</span>}
+            title="OpenAI API Key"
             type="password"
             value={shouldGenerateCover ? apiKey : ''}
             onChange={(e) => setApiKey(e.target.value)}
