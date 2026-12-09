@@ -29,41 +29,45 @@ async function generateCoverDataUrl({
         .filter(Boolean)
         .join('\n');
 
-    const res = await fetch('https://api.openai.com/v1/images/generations', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey.trim()}`,
-        },
-        body: JSON.stringify({
-            model: 'gpt-image-2',
-            prompt,
-            n: count,
-            size, // '672x1008' | '1024x1536'
-            quality, // 'low' | 'medium' | 'high'
-        }),
-    });
+    try {
+        const res = await fetch('https://api.openai.com/v1/images/generations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey.trim()}`,
+            },
+            body: JSON.stringify({
+                model: 'gpt-image-2.6-flare',
+                prompt,
+                n: count,
+                size,
+                quality,
+            }),
+        });
 
-    const data = await res.json();
+        const data = await res.json();
 
-    if (!res.ok) {
-        alert(data.error?.message || 'OpenAI 이미지 생성 요청에 실패했습니다.');
+        if (!res.ok) {
+            alert(data.error?.message || 'OpenAI 이미지 생성 요청에 실패했습니다.');
+            return null;
+        }
+
+        if (count > 1) {
+            return data.data.map((img) => `data:image/png;base64,${img.b64_json}`);
+        }
+
+        const b64 = data.data?.[0]?.b64_json;
+        if (!b64) {
+            alert('응답 데이터에 b64_json이 없습니다.');
+            return null;
+        }
+
+        return `data:image/png;base64,${b64}`;
+    } catch (err) {
+        console.error('OpenAI 호출 에러 상세:', err);
+        alert('이미지 생성 서버에 연결하지 못했습니다.\n(원인: OpenAI API Key 오타/잔액 부족, 광고 차단기 활성화, 또는 네트워크 차단)');
         return null;
     }
-
-    // 여러 장 요청(count > 1)인 경우 Data URL 배열로 반환
-    if (count > 1) {
-        return data.data.map((img) => `data:image/png;base64,${img.b64_json}`);
-    }
-
-    // 1장 요청 시 단일 Data URL 반환
-    const b64 = data.data?.[0]?.b64_json;
-    if (!b64) {
-        alert('응답 데이터에 b64_json이 없습니다.');
-        return null;
-    }
-
-    return `data:image/png;base64,${b64}`;
 }
 
 export default generateCoverDataUrl;
