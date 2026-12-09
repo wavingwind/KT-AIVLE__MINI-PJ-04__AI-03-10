@@ -154,22 +154,22 @@ OpenAI의 최신 이미지 모델(`gpt-image-2`)을 활용하여 책의 메타�
 
 프론트엔드는 `http://localhost:8080`에 구동되는 Spring Boot 백엔드와 세션 쿠키(`credentials: "include"`)를 통해 통신합니다.
 
-| 분류 | Method | URL | 설명 | 인증 |
+| 분류 | Method | URL | 설명 | 인증필요 |
 | :--- | :--- | :--- | :--- | :--- |
-| **인증** | `GET` | `/me` | 현재 세션의 로그인 사용자 확인 | 불필요 |
-| **인증** | `POST` | `/signup` | 신규 회원가입 (`username`, `password`) | 불필요 |
-| **인증** | `POST` | `/login` | 로그인 (Form URL Encoded) | 불필요 |
-| **인증** | `POST` | `/logout` | 로그아웃 및 세션 무효화 | 불필요 |
-| **도서** | `GET` | `/books` | 전체 도서 목록 조회 | 불필요 |
-| **도서** | `GET` | `/books/{id}` | 도서 상세 조회 | 불필요 |
-| **도서** | `POST` | `/books` | 신규 도서 등록 (JSON) | **필요** |
-| **도서** | `PATCH` | `/books/{id}` | 도서 정보 및 표지 URL 수정 | **필요** |
-| **도서** | `DELETE`| `/books/{id}` | 도서 삭제 | **필요** |
-| **좋아요** | `GET` | `/likes_list/{userId}` | 유저의 좋아요 도서 목록 조회 | **필요** |
-| **좋아요** | `POST`| `/likes_list/{userId}/{bookId}` | 특정 도서 좋아요 추가 | **필요** |
-| **좋아요** | `DELETE`| `/likes_list/{userId}/{bookId}`| 특정 도서 좋아요 취소 | **필요** |
-| **프롬프트** | `GET` | `/prompts` | 로그인 유저가 저장한 커스텀 프롬프트 조회 | **필요** |
-| **프롬프트** | `POST`| `/prompts` | 커스텀 프롬프트 신규 저장 | **필요** |
+| **인증** | `GET` | `/me` | 현재 세션의 로그인 사용자 확인 | X |
+| **인증** | `POST` | `/signup` | 신규 회원가입 (`username`, `password`) | X |
+| **인증** | `POST` | `/login` | 로그인 (Form URL Encoded) | X |
+| **인증** | `POST` | `/logout` | 로그아웃 및 세션 무효화 | X |
+| **도서** | `GET` | `/books` | 전체 도서 목록 조회 | X |
+| **도서** | `GET` | `/books/{id}` | 도서 상세 조회 | X |
+| **도서** | `POST` | `/books` | 신규 도서 등록 (JSON) | **O** |
+| **도서** | `PATCH` | `/books/{id}` | 도서 정보 및 표지 URL 수정 | **O** |
+| **도서** | `DELETE`| `/books/{id}` | 도서 삭제 | **O** |
+| **좋아요** | `GET` | `/likes_list/{userId}` | 유저의 좋아요 도서 목록 조회 | **O** |
+| **좋아요** | `POST`| `/likes_list/{userId}/{bookId}` | 특정 도서 좋아요 추가 | **O** |
+| **좋아요** | `DELETE`| `/likes_list/{userId}/{bookId}`| 특정 도서 좋아요 취소 | **O** |
+| **프롬프트** | `GET` | `/prompts` | 로그인 유저가 저장한 커스텀 프롬프트 조회 | **O** |
+| **프롬프트** | `POST`| `/prompts` | 커스텀 프롬프트 신규 저장 | **O** |
 
 ---
 
