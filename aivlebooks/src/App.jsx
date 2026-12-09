@@ -345,6 +345,31 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
     }
   }
 
+  // 프롬프트 백엔드 DB 저장 (UI 노출 없이 조용히 저장만 수행)
+  const handleSavePrompt = async (content, bookTitle) => { //마이페이지 프롬프트를 위해 추가 12/9
+    if (!isLogin || !username || !content?.trim()) return;
+
+    const formattedTitle = bookTitle?.trim() //추가 12/9: 프롬프트 제목에 책 제목 포함
+      ? `<${bookTitle.trim()}>의 프롬프트`    //
+      : "";                                   //
+    try {
+      const res = await request("/prompts", {    //ui 노출을 위해 수정 12/9
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: username,
+          title: formattedTitle, // 프롬프트 제목에 책 제목 포함
+          content: content.trim(),
+        }),
+      });
+      console.log("POST /prompts 응답:", res.status);
+    } catch (err) {
+      console.error("프롬프트 저장 실패:", err);
+    }
+  };
+
+  
+
 
   return (
     <>
@@ -395,6 +420,7 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
                 key={book.id}
                 editBook={book}
                 onModifyBook={handleModifyBook}
+                onSavePrompt={handleSavePrompt}//마이페이지 프롬프트를 위해 추가 12/9
                 initialCandidateUrls={coverCandidatesByBookId.get(String(book.id))}
                 onCoverCandidatesChange={handleCoverCandidatesChange}
               />
@@ -405,7 +431,10 @@ function BookRoute({ isLogin, username, onLogout, onSessionExpired }) {
         <Route
           path="/books/new"
           element={isLogin
-            ? <BookCreatePage onCreateBook={handleAddBook} onCoverCandidatesChange={handleCoverCandidatesChange} />
+            ? <BookCreatePage 
+                onCreateBook={handleAddBook} 
+                onSavePrompt={handleSavePrompt}//마이페이지 프롬프트를 위해 추가 12/9
+                onCoverCandidatesChange={handleCoverCandidatesChange} />
             : <Navigate to="/login" replace />}
         />
 
