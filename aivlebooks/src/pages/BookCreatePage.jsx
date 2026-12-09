@@ -14,7 +14,14 @@ const coverSizes = ['672x1008 (빠른 생성)', '1024x1536 (고해상도)'];
 // 1장 ~ 4장 생성 선택 옵션
 const candidateCounts = ['1장 생성', '2장 생성', '3장 생성', '4장 생성'];
 
-function BookCreatePage({ onCreateBook, onModifyBook, editBook, initialCandidateUrls = [], onCoverCandidatesChange }) {
+function BookCreatePage({ 
+  onCreateBook, 
+  onModifyBook,
+  onSavePrompt, // ← 추가 12/9
+  editBook, 
+  initialCandidateUrls = [], 
+  onCoverCandidatesChange 
+}) {
   const navigate = useNavigate();
 
   const isEditMode = Boolean(editBook);
@@ -172,6 +179,9 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook, initialCandidate
         const updated = await onModifyBook(editBook.id, bookData);
         if (updated) {
           onCoverCandidatesChange(editBook.id, finalCandidateUrls);
+          if (coverPrompt.trim()) {
+            await onSavePrompt?.(coverPrompt, title); // ← 수정 시 프롬프트 저장 12/9
+          }
           setCoverPreviewMessage('도서 정보가 수정되었습니다.');
         }
         return;
@@ -180,6 +190,9 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook, initialCandidate
       const created = await onCreateBook(bookData);
       if (created?.id) {
         onCoverCandidatesChange(created.id, finalCandidateUrls);
+        if (coverPrompt.trim()) {
+          await onSavePrompt?.(coverPrompt, title); // ← 신규 등록 시 프롬프트 저장
+        }
         setCreatedBookId(created.id);
         setCoverPreviewMessage('새 도서가 저장되었습니다.');
       }
