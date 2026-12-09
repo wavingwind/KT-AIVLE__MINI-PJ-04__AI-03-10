@@ -37,7 +37,7 @@ async function generateCoverDataUrl({
                 Authorization: `Bearer ${apiKey.trim()}`,
             },
             body: JSON.stringify({
-                model: 'gpt-image-2.6-flare',
+                model: 'gpt-image-2',
                 prompt,
                 n: count,
                 size,
