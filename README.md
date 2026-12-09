@@ -1,64 +1,97 @@
-# AIVLE BOOKS (도서 관리 + AI 표지 생성 플랫폼)
+# 📚 AIVLE BOOKS (Frontend)
 
-> **KT AIVLE School AI트랙 03반 10조 — Mini Project 04**  
-> React + Vite 기반의 도서 관리(CRUD) 및 OpenAI 이미지 생성 API를 활용한 맞춤형 도서 표지 생성 웹 애플리케이션입니다.
+> **KT 에이블스쿨 10기 5차 미니프로젝트 (AI트랙 03반 10조)**  
+> **프로젝트 기간:** 2026.12.04 ~ 2026.12.09 (미니프로젝트 4: 2026.11.20 ~ 2026.11.24에서 확장)  
+> React + Vite 기반의 도서 관리(CRUD), OpenAI `gpt-image-2` 기반 AI 도서 표지 생성 및 Spring Boot 백엔드 연동 웹 애플리케이션
 
 ---
 
-## 팀원 및 역할 분담 (R&R)
+## 1. 프로젝트 개요
 
-| 이름 | 역할 | 주요 담당 업무 |
+AIVLE 문고(AIVLE BOOKS)는 사용자가 도서 정보를 등록·수정·조회·삭제하고, 책의 제목·장르·줄거리와 사용자 정의 프롬프트를 바탕으로 OpenAI AI 맞춤형 표지 이미지를 생성할 수 있는 플랫폼입니다.
+
+- **미니프로젝트 4:** React + `json-server` 기반 프로토타입 개발 및 OpenAI DALL-E/Image API 연동
+- **미니프로젝트 5 주요 발전 사항:**
+  - Mock API(`json-server`)에서 **Spring Boot + Spring Security REST 백엔드**로 완전 전환 연동
+  - **회원가입/로그인/로그아웃/세션 기반 인증** 적용 (비로그인: 목록·상세·검색 조회 허용, 로그인: 등록·수정·삭제·좋아요·마이페이지 제한)
+  - **다중 표지 이미지 생성 및 선택(Swiper)** 기능 추가 (1장 ~ 4장 동시 생성 후 최적의 후보 선택 가능)
+  - **표지 해상도 옵션 선택** 기능 추가 (`672x1008` 빠른 생성, `1024x1536` 고해상도)
+  - **커스텀 프롬프트 및 나만의 프롬프트 관리** 기능 (도서 생성 시 작성한 프롬프트가 백엔드에 자동 저장되어 마이페이지에서 조회)
+  - **OpenAI API Key 편의성 개선**: `.env` 환경변수 자동 로드 및 화면 내 직접 수정(BYOK) 병행 지원
+
+---
+
+## 2. 팀원 및 역할 분담 (R&R)
+
+### 미니프로젝트 5 (통합 및 백엔드 연동)
+
+| 이름 | 팀 내 역할 | 프론트엔드 및 프로젝트 담당 업무 |
 | :--- | :--- | :--- |
-| **양준원** | 조장 / UI · 레이아웃 | 공통 레이아웃(Header, Footer), <br/> 메인 목록 화면(Main, GenreSection, BookCard), <br/> 장르별 가로 스크롤 및 호버 오버레이 |
-| **서승준** | 발표 · 문서 / 통합 테스트(QA) | 도서목록페이지, 검색페이지 |
-| **남도현** | CRUD 연동 | `json-server` 기반 REST API 연동 (조회·등록·수정·삭제) |
-| **남건우** | OpenAI 연동 / 검토 | OpenAI Image API 연동 및 표지이미지 생성 기능, <br/> 선택 버튼 UI(SelectButton), 코드 리뷰 |
-| **이은수** | PM · 기획 | 도서 상세 페이지, <br/> `README.md` 작성 |
+| **양준원** | 조장 | UI/레이아웃 통합, 전역 예외 처리 연동, Full-stack CRUD 검증 |
+| **서승준** | 발표자 / PM | UI/UX 개선, 로그인/회원가입 페이지 구현, 로딩 스피너 UI, API 정의 |
+| **남도현** | PPT 제작 | 로그인/세션 연동, 도서 좋아요(Likes) 연동 및 마이페이지 연계 |
+| **남건우** | 검토 담당자 | 프롬프트 저장/관리 연동, '나만의 프롬프트' 조회 탭 구현 |
+| **이은수** | 서기 | 표지 다중 후보(1~4장) 생성 UI 및 Swiper 연동, 해상도 선택 옵션 구현, 프롬프트 엔지니어링 개선, README 및 회의록 작성 |
+
+### (참고) 미니프로젝트 4
+
+| 이름 | 역할 | 담당 업무 |
+| :--- | :--- | :--- |
+| **양준원** | 조장 | UI, 공통 레이아웃 (Header, Footer), 메인 목록 화면 |
+| **서승준** | 발표자 | 도서 목록 페이지, 검색 페이지, 문서화 |
+| **남도현** | PPT 제작 | `json-server` 기반 CRUD 연동 |
+| **남건우** | 검토 담당자 | OpenAI Image API 연동, SelectButton 등 공통 컴포넌트 |
+| **이은수** | 서기 / PM | 기획, 도서 상세 페이지, 산출물 관리 |
 
 ---
 
-## 기술 스택 (Tech Stack)
+## 3. 기술 스택 (Tech Stack)
 
-- **Frontend:** React (Vite), JavaScript (ES6+), CSS3
-- **Routing:** React Router (`react-router-dom`)
-- **Mock Backend:** `json-server` (`aivlebooks/db.json`)
-- **AI API:** OpenAI Image Generation API (`gpt-image-2` / `b64_json` Data URL 변환)
+| 구분 | 기술 / 라이브러리 | 설명 |
+| :--- | :--- | :--- |
+| **Core** | `React 18`, `JavaScript (ES6+)` | 컴포넌트 기반 웹 애플리케이션 구축 |
+| **Build Tool** | `Vite` | 빠르고 가벼운 번들링 및 로컬 개발 환경 |
+| **Routing** | `react-router` (v7) | SPA 라우팅 및 세션 상태에 따른 접근 제어 |
+| **UI & Styling** | `Tailwind CSS`, `Custom CSS` | 유연한 유틸리티 기반 스타일링 |
+| **UI Library** | `swiper` | 다중 AI 생성 표지 후보(1~4장) 슬라이드 탐색 및 선택 |
+| **AI Integration** | `OpenAI Image API` (`gpt-image-2`) | 프롬프트 기반 도서 맞춤형 표지 생성 (`b64_json` Data URL) |
+| **HTTP Client** | `Fetch API (with credentials)` | Spring Boot 백엔드와의 세션 쿠키(`JSESSIONID`) 연동 통신 |
 
 ---
 
-## 📂 프로젝트 폴더 구조
+## 📂 4. 프로젝트 구조
 
 ```text
 KT-AIVLE__MINI-PJ-04__AI-03-10/
-├── README.md
-└── aivlebooks/                     # React 메인 프로젝트 폴더
-    ├── db.json                     # 도서 데이터 저장용 Mock DB
+├── README.md                           # 프론트엔드 프로젝트 설명서 (본 문서)
+└── aivlebooks/                         # React Vite 프론트엔드 루트
     ├── index.html
     ├── package.json
     ├── vite.config.js
+    ├── .env                            # OpenAI API Key 환경변수 (선택)
     ├── public/
-    │   └── icons/                  # UI 아이콘 (선호작, 수정, 삭제, 저장 등)
+    │   └── icons/                      # 선호작, 수정, 삭제 등 UI 아이콘
     └── src/
         ├── api/
-        │   ├── bookApi.js          # 도서 CRUD REST API 호출 모듈
-        │   └── bookcoverApi.js     # OpenAI API 기반 도서 표지 생성 모듈
-        ├── components/             # 재사용 UI 컴포넌트
-        │   ├── BookCard.jsx        # 도서 카드 및 호버 상세 정보 오버레이
-        │   ├── BookForm.jsx        # 도서 등록/수정 공통 폼
-        │   ├── Button.jsx          # 공통 버튼 컴포넌트
-        │   ├── Footer.jsx          # 하단 푸터
-        │   ├── GenreSection.jsx    # 장르별 도서 가로 리스트 섹션
-        │   ├── Header.jsx          # 상단 고정 네비게이션 및 카테고리 필터
-        │   ├── Input.jsx           # 공통 입력창 컴포넌트
-        │   ├── Main.jsx            # 메인 도서 목록 컨테이너
-        │   └── SelectButton.jsx    # 장르 선택 버튼 컴포넌트
-        ├── pages/                  # 라우팅 페이지 컴포넌트
-        │   ├── BookCreatePage.jsx  # 신규 도서 등록 페이지
-        │   ├── BookDetailPage.jsx  # 도서 상세 조회, 삭제 및 AI 표지 생성 페이지
-        │   ├── BookEditPage.jsx    # 도서 정보 수정 페이지
-        │   ├── MyPage.jsx          # 마이페이지 (선호작 조회)
-        │   └── Search.jsx          # 도서 검색 페이지
-        ├── App.jsx                 # 전역 라우팅 및 상태 관리
+        │   ├── bookApi.js              # 도서 CRUD API 호출 모듈 (레거시/참조)
+        │   └── bookcoverApi.js         # OpenAI gpt-image-2 표지 생성 모듈
+        ├── components/                 # 공통 재사용 UI 컴포넌트
+        │   ├── BookCard.jsx            # 도서 1권 카드 (호버 시 줄거리 오버레이)
+        │   ├── Button.jsx              # 공통 버튼 컴포넌트
+        │   ├── Footer.jsx              # 하단 푸터 (약관 및 저작권 정보)
+        │   ├── GenreSection.jsx        # 장르별 도서 가로 스크롤 섹션
+        │   ├── Header.jsx              # 상단 글로벌 내비게이션 (로그인/로그아웃 연동)
+        │   ├── Input.jsx               # 공통 입력창 컴포넌트
+        │   ├── Main.jsx                # 메인 도서 목록 뷰 컨테이너
+        │   └── SelectButton.jsx        # 장르 및 옵션 선택 드롭다운/버튼
+        ├── pages/                      # 라우팅 페이지 컴포넌트
+        │   ├── BookCreatePage.jsx      # 도서 등록 및 수정 페이지 (AI 표지 다중 생성/미리보기)
+        │   ├── BookDetailPage.jsx      # 도서 상세 조회 및 삭제, 좋아요 토글 페이지
+        │   ├── Login.jsx               # Spring Security 연동 로그인 페이지
+        │   ├── SignUp.jsx              # 회원가입 페이지
+        │   ├── MyPage.jsx              # 마이페이지 (좋아요한 도서, 나만의 프롬프트 탭)
+        │   └── Search.jsx              # 도서 키워드 통합 검색 페이지
+        ├── App.jsx                     # 전역 세션 검증, 라우팅, 백엔드 API 핸들러
         ├── App.css
         ├── index.css
         └── main.jsx
@@ -66,140 +99,107 @@ KT-AIVLE__MINI-PJ-04__AI-03-10/
 
 ---
 
-## 컴포넌트 명세서
+## 5. 주요 화면 및 기능
 
-### 공통 및 UI 컴포넌트 (`aivlebooks/src/components`)
-
-| 컴포넌트명 | 사용 위치 | 설명 | 담당 역할 |
+| 페이지 | 경로 (Route) | 접근 권한 | 주요 기능 |
 | :--- | :--- | :--- | :--- |
-| **`Header`** | 공통 레이아웃 (전체 페이지) | 상단 네비게이션 (홈 이동 로고, 장르 카테고리 필터, 검색/마이페이지/도서 등록 이동 버튼) | 양준원 |
-| **`Footer`** | 공통 레이아웃 (전체 페이지) | 하단 고정 영역 (서비스 소개 및 저작권 정적 하드코딩) | 양준원 |
-| **`Main`** | 메인 목록 페이지 (`/`) | 전체 도서 데이터를 장르별로 그룹화하여 `GenreSection` 목록을 렌더링하는 컨테이너 | 서승준 |
-| **`GenreSection`** | `Main` 내부 | 장르(`category`)별 상단 헤더(장르명, 권수)와 `BookCard` 가로 리스트 섹션 묶음 | 남도현 |
-| **`BookCard`** | `GenreSection`, `Search`, `MyPage` | 도서 1권 요약 카드 (표지, 카테고리, 제목, 좋아요 상태 및 호버 시 줄거리 오버레이 / 클릭 시 상세 이동) | 남도현 |
-| **`BookForm`** | `BookCreatePage`, `BookEditPage` | 도서 등록·수정 공용 입력 폼 (`SelectButton`, `Input`, 줄거리 입력창 및 유효성 검사 포함) | 남건우 |
-| **`Button`** | 공통 UI (전체 페이지) | 등록, 수정, 삭제, AI 표지 생성 등 공용 액션 버튼 | 남건우 |
-| **`SelectButton`** | `BookForm` | 도서 장르(`category`) 선택용 버튼/드롭다운 컴포넌트 | 남건우 |
-| **`Input`** | `BookForm`, `BookDetailPage`, `Search` | 제목, 저자, 검색어, OpenAI API Key 등 공용 텍스트 입력 컴포넌트 | 남건우 |
-
-### 페이지 컴포넌트 및 라우팅 (`aivlebooks/src/pages`)
-
-| 페이지명 | 경로 (Route) | 설명 | 담당 역할 |
-| :--- | :--- | :--- | :--- |
-| **`Main` (도서 목록)** | `/` | 메인 도서 목록 페이지 (전체 도서 조회 `GET /books` 및 장르별 섹션 렌더링) | 서승준 |
-| **`BookCreatePage`** | `/books/new` | 신규 도서 등록 페이지 (`BookForm` 기반 입력 및 `POST /books` 연동) | 남건우 |
-| **`BookDetailPage`** | `/books/:id` | 도서 상세 조회 페이지 (`GET /books/:id`, AI 표지 생성/재생성 `PATCH`, 도서 삭제 `DELETE`) | 이은수 |
-| **`BookEditPage`** | `/books/:id/edit` | 기존 도서 정보 수정 페이지 (기존 데이터 로드 및 `PATCH /books/:id` 반영) | 남건우 |
-| **`Search`** | `/search` | 키워드 기반 도서 검색 및 결과 카드 조회 페이지 | 서승준 |
-| **`MyPage`** | `/mypage` | 관심 도서(좋아요) 보관함 조회 페이지 | 남도현 |
+| **메인 도서 목록** | `/` | 전체 공개 | 전체 도서 조회 및 카테고리(소설, 과학, 인문, 역사, 예술 등)별 가로 스크롤 섹션 렌더링, 도서 카드 호버 시 줄거리 표시 |
+| **도서 상세 조회** | `/books/:id` | 전체 공개 | 도서 상세 정보(제목, 작가, 장르, 본문, 표지) 확인, 도서 삭제(`DELETE`), 좋아요 토글 |
+| **도서 검색** | `/books/search` | 전체 공개 | 도서 제목, 작가명, 내용 기반 실시간 검색 및 결과 카드 렌더링 |
+| **도서 등록** | `/books/new` | 로그인 필수 | 신규 도서 정보 입력, AI 표지 생성(해상도/품질/생성 장수/커스텀 프롬프트 선택) 및 생성된 후보 중 최종 표지 선택 저장 |
+| **도서 수정** | `/books/:id/update` | 로그인 필수 | 기존 도서 정보 로드 후 수정, 표지 유지 또는 AI 표지 재생성(후보 선택 가능) |
+| **마이페이지** | `/mypage` | 로그인 필수 | **좋아요 표시한 도서** 목록 조회, 도서 등록 시 저장된 **나만의 프롬프트** 히스토리 조회 |
+| **로그인 / 회원가입** | `/login`, `/signup` | 비로그인 전용 | Spring Security 기반 회원가입(`POST /signup`) 및 폼 로그인(`POST /login`) |
 
 ---
 
-## API 명세서
+## 6. AI 도서 표지 생성 시스템 (`bookcoverApi.js`)
 
-### ① API 엔드포인트 명세서 (`json-server` & OpenAI API)
-- **로컬 Mock 서버 기본 주소:** `http://localhost:3000`
-- **외부 AI 이미지 생성 주소:** `https://api.openai.com/v1/images/generations`
+OpenAI의 최신 이미지 모델(`gpt-image-2`)을 활용하여 책의 메타데이터에 기반한 표지를 실시간 생성합니다.
 
-| 기능 | 대상 서버 | Method | Endpoint | 요청 데이터 (Body) / 비고 |
-| :--- | :--- | :--- | :--- | :--- |
-| **전체 도서 목록 조회** | `json-server` | `GET` | `/books` | 전체 도서 배열 반환 후 프론트에서 `category`별 그룹핑 렌더링 |
-| **신규 도서 등록** | `json-server` | `POST` | `/books` | `{ title, author, category, content, coverImageUrl, isLiked, createdAt, updatedAt }` |
-| **도서 상세 정보 조회** | `json-server` | `GET` | `/books/:id` | 특정 `id`의 도서 객체 1건 반환 |
-| **도서 정보 수정** | `json-server` | `PATCH` | `/books/:id` | `{ title, author, category, content, updatedAt }` |
-| **도서 삭제** | `json-server` | `DELETE` | `/books/:id` | 특정 `id`의 도서 데이터 삭제 |
-| **AI 표지 이미지 생성** | OpenAI API | `POST` | `/v1/images/generations` | `{ model: "gpt-image-2", prompt, size: "1024x1536", output_format: "png" }` → `b64_json` 응답 |
-| **AI 표지 이미지 업데이트** | `json-server` | `PATCH` | `/books/:id` | `{ coverImageUrl: "data:image/png;base64,...", updatedAt }` (Data URL 변환 후 저장) |
-| **좋아요 상태 변경** | `json-server` | `PATCH` | `/books/:id` | `{ isLiked: boolean }` (관심 도서 토글 반영) |
-
----
-
-## 로컬 실행 방법
-
-프로젝트 실행을 위해 **Mock API 서버(`json-server`)**와 **프론트엔드 개발 서버(`Vite`)**를 각각 실행해야 합니다.
-
-### 1. 저장소 클론 및 프로젝트 폴더 이동
-```bash
-git clone [https://github.com/wavingwind/KT-AIVLE__MINI-PJ-04__AI-03-10.git](https://github.com/wavingwind/KT-AIVLE__MINI-PJ-04__AI-03-10.git)
-cd KT-AIVLE__MINI-PJ-04__AI-03-10/aivlebooks
+```text
+[사용자 입력]                                [프롬프트 자동 조합]
+- 도서 제목: "별빛 너머의 세계"      ──┐      "도서 표지 일러스트를 생성해줘.
+- 저자: "김에이블"                    ├───>  [도서 기본 정보] 제목, 저자, 장르, 줄거리
+- 장르: "SF"                         │      [표지 스타일] 한국 출판사 북커버 스타일 + 커스텀 요청
+- 줄거리: "우주를 항해하는..."        │      [필수 준수 규칙] 표지 텍스트는 반드시 제목과 일치할 것"
+- 사용자 연출: "사이버펑크 느낌 네온" ─┘
+                                                       │
+                                            (POST /v1/images/generations)
+                                                       ▼
+                                      [OpenAI gpt-image-2 모델 생성]
+                                                       │
+                                      (1~4장 Base64 b64_json 응답 수신)
+                                                       ▼
+                                      [Swiper 슬라이더 미리보기 & 선택]
+                                                       ▼
+                                      [Spring Boot 백엔드에 Data URL 영구 저장]
 ```
 
-### 2. 패키지 설치
+### 미프 5에서 개선된 표지 생성 핵심 기능
+1. **후보 다중 생성 (1장 ~ 4장)**
+   - 한 번의 요청으로 최대 4장의 표지 후보를 생성
+   - `Swiper` 슬라이더를 통해 직관적으로 후보들을 넘겨보며 가장 마음에 드는 표지 1장을 선택하여 저장
+2. **해상도 옵션 선택**
+   - `672x1008 (빠른 생성)`: 대기 시간을 대폭 단축하여 빠른 프로토타이핑 가능
+   - `1024x1536 (고해상도)`: 고화질 출판물 느낌의 표지 렌더링
+3. **지능형 프롬프트 결합**
+   - 사용자가 커스텀 프롬프트를 입력하더라도, 책의 제목/장르/줄거리가 프롬프트에서 누락되어 엉뚱한 표지가 나오지 않도록 안전하게 시스템 프롬프트에 결합
+4. **나만의 프롬프트 자동 저장**
+   - 표지 생성 시 사용한 독창적인 연출 프롬프트는 백엔드 `prompts` 테이블에 자동 기록되어 마이페이지에서 재확인 가능
+
+---
+
+## 7. 백엔드 연동 명세 (Spring Boot)
+
+프론트엔드는 `http://localhost:8080`에 구동되는 Spring Boot 백엔드와 세션 쿠키(`credentials: "include"`)를 통해 통신합니다.
+
+| 분류 | Method | URL | 설명 | 인증 |
+| :--- | :--- | :--- | :--- | :--- |
+| **인증** | `GET` | `/me` | 현재 세션의 로그인 사용자 확인 | 불필요 |
+| **인증** | `POST` | `/signup` | 신규 회원가입 (`username`, `password`) | 불필요 |
+| **인증** | `POST` | `/login` | 로그인 (Form URL Encoded) | 불필요 |
+| **인증** | `POST` | `/logout` | 로그아웃 및 세션 무효화 | 불필요 |
+| **도서** | `GET` | `/books` | 전체 도서 목록 조회 | 불필요 |
+| **도서** | `GET` | `/books/{id}` | 도서 상세 조회 | 불필요 |
+| **도서** | `POST` | `/books` | 신규 도서 등록 (JSON) | **필요** |
+| **도서** | `PATCH` | `/books/{id}` | 도서 정보 및 표지 URL 수정 | **필요** |
+| **도서** | `DELETE`| `/books/{id}` | 도서 삭제 | **필요** |
+| **좋아요** | `GET` | `/likes_list/{userId}` | 유저의 좋아요 도서 목록 조회 | **필요** |
+| **좋아요** | `POST`| `/likes_list/{userId}/{bookId}` | 특정 도서 좋아요 추가 | **필요** |
+| **좋아요** | `DELETE`| `/likes_list/{userId}/{bookId}`| 특정 도서 좋아요 취소 | **필요** |
+| **프롬프트** | `GET` | `/prompts` | 로그인 유저가 저장한 커스텀 프롬프트 조회 | **필요** |
+| **프롬프트** | `POST`| `/prompts` | 커스텀 프롬프트 신규 저장 | **필요** |
+
+---
+
+## 8. 실행 방법
+
+### ① 사전 요구 사항
+- `Node.js` (v18 이상 권장)
+- 실행 중인 **AIVLE BOOKS Spring Boot 백엔드 서버** (`http://localhost:8080`)
+
+### ② 저장소 클론 및 패키지 설치
 ```bash
+# 레포지토리 클론
+git clone https://github.com/wavingwind/KT-AIVLE__MINI-PJ-04__AI-03-10.git
+
+# 프론트엔드 프로젝트 디렉터리로 이동
+cd KT-AIVLE__MINI-PJ-04__AI-03-10/aivlebooks
+
+# 의존성 패키지 설치
 npm install
 ```
 
-### 3. Mock API 서버 실행 (터미널 1)
-`aivlebooks` 폴더 경로에서 `aivlebooks/db.json`을 기반으로 `3000`번 포트에서 서버를 실행합니다.
-```bash
-npx json-server@0.17.4 --watch db.json --port 3000
+### ③ 환경 변수 설정 (선택 사항)
+OpenAI API Key를 매번 화면에 입력하지 않고 기본값으로 로드하려면 `aivlebooks` 폴더 아래 `.env` 파일을 생성합니다.
+```env
+VITE_OPENAI_API_KEY=sk-proj-your-openai-api-key-here
 ```
+*(참고: `.env`에 키를 지정하지 않더라도, 도서 등록 화면에서 본인의 OpenAI API Key를 직접 입력하여 사용 가능합니다.)*
 
-### 4. 프론트엔드 개발 서버 실행 (터미널 2)
-새 터미널을 열어 `aivlebooks` 폴더로 이동한 뒤 개발 서버를 실행합니다.
+### ④ 개발 서버 실행
 ```bash
 npm run dev
 ```
-- 브라우저에서 터미널에 출력된 로컬 주소(기본값: `http://localhost:5173`)로 접속합니다.
-
----
-
-## AIVLE 문고 주요 기능
-
-1. **도서 목록 조회 및 장르별 탐색 (`Main`, `GenreSection`)**
-   - 장르별로 도서를 그룹화하여 가로 스크롤 리스트 및 넘김 버튼 제공
-   - 상단 카테고리 필터 및 검색(`Search`)을 통한 도서 탐색
-
-2. **도서 등록 페이지 (BookCreatePage)** </br/>
-   - 장르(SelectButton), 작가명, 제목, 내용(textarea)을 입력받아 신규 도서를 등록합니다.
-   - AI로 도서표지 이미지를 생성할지 (표지 생성 안함 / 표지 생성)을 선택가능. <br/>
-   - 표지 생성 선택 시에만 품질(low / medium / high)과 OpenAI API Key 입력칸이 활성화. 이미지 생성을 하지 않으면 기본 표지로 출력. <br/>
-   - 표지 생성 중에는 미리보기 영역에 로딩 스피너를 표시하고 모든 하단 버튼(취소, 저장 및 생성, 목록)을 비활성화(disabled)하여 중복 요청 방지. <br/>
-
-3. **도서 정보 수정 페이지 (`BookEditPage`)** </br/>
-   - 새로 값을 작성할 필요없이 기존에 작성했던 값을 불러온 후 이어서 수정할 수 있습니다.
-   - URL 파라미터(id)로 기존 도서 데이터를 불러와 장르, 작가명, 제목, 내용, 기존 표지 이미지를 입력칸과 미리보기 박스에 자동으로 채움.
-   - 기본값은 표지 유지 상태로 기존 표지를 보존하며, 표지 재생성 선택 시에만 품질과 OpenAI API Key 입력칸이 활성화되어 새 표지로 교체 가능.
-   - 재생성 및 수정 클릭 시 수정된 도서 정보와 표지 URL을 PATCH 요청으로 반영하고, 재생성 완료 후 옵션과 API Key 입력 상태를 초기값(표지 유지)으로 복귀.
-   - 취소 버튼 클릭 시 변경 사항을 저장하지 않고 해당 도서의 상세 페이지(/books/:id)로 이동.
-
-4. **AI 도서 표지 생성 및 즉시 반영 (`BookDetailPage`, `bookcoverApi`)**
-   - `gpt-image-2` 모델을 호출하여 도서 표지이미지를 생성합니다. <br/>
-   - `b64_json` 값으로 생성된 이미지를  `Data URL`로 변환하여 이미지를 출력합니다. <br/>
-   - 브라우저에서 json 서버로 데이터 보내면 json 서버가 db에 저장.
-   - AI(이미지모델)에게 POST 요청을 보냄. AI가 그에맞는 이미지를 생성해서 b64_json 형식으로 React에게 응답.
-   - React는 Data URL로 바꾸고 json서버한테 수정해달라고 Patch.
-   - AI와 json server는 직접 소통하지 않음.
-  
-## AIVLE 문고 부가기능
-
-1. **선호작 기능**
-   - 마음에 드는 도서에 버튼을 눌러 선호작 표시 하면 DB에 저장. <br/>
-   - 선호작으로 저장된 작품들을 모아볼 수 있는 페이지 추가. <br/>
-   - 선호작은 마이페이지에서 관리 가능. <br/>
-
-2. **유효성 검사.**
-   - 도서 정보 추가 및 수정할 때 입력 형식 맞는지 검사. <br/>
-   - 저장 시 유효성 검사(장르 선택 여부, 필수 텍스트 입력, API Key 및 품질 선택 여부)를 통과하면 수정 페이지(/books/:id/update)로 이동. <br/>
-   - 특수문자 아예 타이핑이 안되게. <br/>
-   - 만약 입력 칸에 특수문자 있을때 에러메시지 출력. <br/>
-
-<br/>
-
-## 추후에 추가할 기능
-
-1. **도서 표지에 호버기능으로 상세 정보 오버레이**
-   - 마우스를 올리기 전에는 표지랑 제목만 보이게. <br/>
-   - 마우스 올리면 표지 이미지 위로 도서의 세부 내용(저자, 출판사, 줄거리 요약 등)도 작은 글씨로 보이게. <br/>
-
-2. **메인화면에 베스트셀러 띄우기**
-   - 메인페이지에서 베스트셀러를 장르처럼 넣어서 젤 위에 노출되게. <br/>
-   - 지금은 사용자가 한명이지만, 사용자 여러명이 수정 가능한 상태가 될 때 대비해서 내가 올린 도서 목록 볼 수 있게. <br/>
-   - 다른 사용자들 데이터랑 병합하여 집계할 수 있도록 확장대비. <br/>
-
-3. **표지이미지 후보를 여러개 생성**
-   - ai표지 생성할때, 여러 개 중에서 고를 수 있는 기능. <br/>
-   - 표지 세개를 보여줘야 되니까 한다면 정렬 같은 것도 바꿔야 함. <br/>
-
-4. **표지이미지 수동 추가 기능**
-   - 표지이미지를 AI로 생성하지 않을 시에, 사용자가 가지고 있는 이미지 파일을 업로드 할 수 있게. <br/>
+브라우저에서 `http://localhost:5173`으로 접속합니다. (백엔드 서버 `8080` 포트가 켜져 있어야 정상적인 데이터 조회 및 로그인이 가능합니다.)
