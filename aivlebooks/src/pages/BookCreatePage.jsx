@@ -129,6 +129,7 @@ function BookCreatePage({ onCreateBook, onModifyBook, editBook, initialCandidate
         const result = await generateCoverDataUrl({
           apiKey: apiKey.trim(),
           title,
+          author, // author 추가
           content,
           category,
           quality: coverQuality,
