@@ -5,6 +5,13 @@ function MyPage({ myLikes = [] }) {
     const [activeTab, setActiveTab] = useState('likes');
     const [prompts, setPrompts] = useState([]);
 
+    // 모달 상태 (열리자마자 제목·내용 편집 가능) 12/9
+    const [selectedPrompt, setSelectedPrompt] = useState(null);
+    const [editTitle, setEditTitle] = useState('');
+    const [editContent, setEditContent] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
+
+
     useEffect(() => {
         async function loadPrompts() {
             try {
@@ -21,6 +28,75 @@ function MyPage({ myLikes = [] }) {
 
         loadPrompts();
     }, []);
+
+    // 모달 열기 (기존 제목과 내용을 바로 입력창에 세팅)
+    const handleOpenModal = (item) => {
+        setSelectedPrompt(item);
+        setEditTitle(item.title || '');
+        setEditContent(item.content || '');
+    };
+
+    // 모달 닫기
+    const handleCloseModal = () => {
+        if (isSaving) return;
+        setSelectedPrompt(null);
+    };
+
+    // 수정 저장 (PATCH /prompts/{id})
+    const handleSaveEdit = async () => {
+        if (!selectedPrompt || !editContent.trim() || isSaving) return;
+
+        setIsSaving(true);
+        try {
+            const res = await fetch(`http://localhost:8080/prompts/${selectedPrompt.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                    title: editTitle.trim(),
+                    content: editContent.trim(),
+                }),
+            });
+            if (!res.ok) throw new Error(`프롬프트 수정 실패 (${res.status})`);
+            const updated = await res.json();
+
+            setPrompts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+            setSelectedPrompt(null);
+        } catch (err) {
+            console.error(err);
+            alert("프롬프트 수정 중 오류가 발생했습니다.");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    // 삭제 (DELETE /prompts/{id})
+    const handleDelete = async (id) => {
+        if (!window.confirm("이 프롬프트를 삭제하시겠습니까?")) return;
+        try {
+            const res = await fetch(`http://localhost:8080/prompts/${id}`, {
+                method: "DELETE",
+                credentials: "include",
+            });
+            if (!res.ok) throw new Error(`프롬프트 삭제 실패 (${res.status})`);
+
+            setPrompts((prev) => prev.filter((p) => p.id !== id));
+            if (selectedPrompt?.id === id) {
+                setSelectedPrompt(null);
+            }
+        } catch (err) {
+            console.error(err);
+            alert("프롬프트 삭제 중 오류가 발생했습니다.");
+        }
+    };
+
+    // 변경 사항이 있는지 체크 (변경됐을 때만 저장 버튼 활성화)
+    const isModified =
+        selectedPrompt &&
+        (editTitle.trim() !== (selectedPrompt.title || '') ||
+            editContent.trim() !== (selectedPrompt.content || ''));
+
+
 
     return (
         <>
@@ -93,11 +169,20 @@ function MyPage({ myLikes = [] }) {
                         {prompts.length > 0 ? (
                             <ul className="divide-y divide-[#eee] border-y border-[#eee]">
                                 {prompts.map((item) => (
-                                    <li key={item.id} className="py-6">
+                                    <li
+                                        key={item.id}
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={() => handleOpenModal(item)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') handleOpenModal(item);
+                                        }}
+                                        className="cursor-pointer px-2 py-6 transition-colors hover:bg-[#fafafa]"
+                                    >
                                         <p className="mb-1.5 text-[16px] font-medium text-[#222]">
                                             {item.title || `프롬프트 #${item.id}`}
                                         </p>
-                                        <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-[#555]">
+                                        <p className="line-clamp-2 text-[14px] leading-relaxed text-[#555]">
                                             {item.content}
                                         </p>
                                     </li>
@@ -117,6 +202,77 @@ function MyPage({ myLikes = [] }) {
                     </p>
                 )}
             </div>
+
+            {/* 프롬프트 상세 및 즉시 수정 모달 */}
+            {selectedPrompt && (
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+                    onClick={(e) => {
+                        if (e.target === e.currentTarget) handleCloseModal();
+                    }}
+                >
+                    <div className="flex max-h-[85dvh] w-full max-w-lg flex-col gap-5 rounded-2xl bg-white p-6 shadow-xl">
+                        <div className="flex items-center justify-between border-b border-[#eee] pb-4">
+                            <h3 className="text-[18px] font-medium tracking-[-0.03em] text-[#222]">
+                                프롬프트 상세 / 수정
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={handleCloseModal}
+                                disabled={isSaving}
+                                className="text-[14px] text-[#888] hover:text-[#222]"
+                            >
+                                닫기
+                            </button>
+                        </div>
+
+                        <div className="flex flex-col gap-4 overflow-y-auto">
+                            <label className="flex flex-col gap-1.5">
+                                <span className="text-[13px] font-medium text-[#555]">제목</span>
+                                <input
+                                    type="text"
+                                    value={editTitle}
+                                    onChange={(e) => setEditTitle(e.target.value)}
+                                    placeholder="프롬프트 제목을 입력하세요"
+                                    disabled={isSaving}
+                                    className="rounded-lg border border-[#ddd] px-3.5 py-2.5 text-[15px] text-[#222] focus:border-[#222] focus:outline-none"
+                                />
+                            </label>
+
+                            <label className="flex flex-col gap-1.5">
+                                <span className="text-[13px] font-medium text-[#555]">프롬프트 내용</span>
+                                <textarea
+                                    rows={7}
+                                    value={editContent}
+                                    onChange={(e) => setEditContent(e.target.value)}
+                                    placeholder="프롬프트 내용을 입력하세요"
+                                    disabled={isSaving}
+                                    className="rounded-lg border border-[#ddd] p-3.5 text-[14px] leading-relaxed text-[#333] focus:border-[#222] focus:outline-none"
+                                />
+                            </label>
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 border-t border-[#eee] pt-4 text-[13px]">
+                            <button
+                                type="button"
+                                onClick={() => handleDelete(selectedPrompt.id)}
+                                disabled={isSaving}
+                                className="rounded-lg border border-[#ddd] px-3.5 py-2 text-red-600 hover:bg-red-50"
+                            >
+                                삭제
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleSaveEdit}
+                                disabled={!isModified || !editContent.trim() || isSaving}
+                                className="rounded-lg bg-[#222] px-4 py-2 text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                {isSaving ? '저장 중...' : '저장'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }
